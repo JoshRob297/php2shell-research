@@ -193,6 +193,7 @@ under which each number holds or does not.
 | [`validation/`](validation/) | Sanitized `PS(id)` vs HashTable matrix, allocator geometry and interpretation |
 | [`detection/`](detection/) | Additive Suricata 8 and Sigma rules (forged cookie, groom signatures, abort bursts) |
 | [`raw/`](raw/) | Redacted raw lab captures backing the OOM/ASLR rows |
+| [`ARTICLE.md`](ARTICLE.md) | Why the chains survive `php -S` and collapse behind FPM and a proxy: proxy buffering, `KeepAlive On`, output separation and the `objects_store` myth |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | Lab setup, application scope, AI/subagent workflow and reproducibility |
 | [`POCS.md`](POCS.md) | Public PoCs reviewed and independent verification results |
 | [`CONTACT.md`](CONTACT.md) | Private repository access requests and related discussion |

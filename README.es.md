@@ -196,6 +196,7 @@ condiciones en que cada número se sostiene o no.
 | [`validation/`](validation/) | Matriz sanitizada `PS(id)` vs HashTable y geometría de memoria |
 | [`detection/`](detection/) | Reglas Suricata 8 y Sigma para detección de anomalías y firmas |
 | [`raw/`](raw/) | Salidas crudas redactadas que respaldan las pruebas de laboratorio |
+| [`ARTICLE.es.md`](ARTICLE.es.md) | Por que las cadenas sobreviven en `php -S` y caen detras de FPM y un proxy: buffering, `KeepAlive On`, separacion de salida y el mito del `objects_store` |
 | [`CONTACT.md`](CONTACT.md) | Solicitudes de acceso al repositorio privado y discusión relacionada |
 
 > [!TIP]
