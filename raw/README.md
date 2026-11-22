@@ -37,3 +37,6 @@ En las transcripciones de esta carpeta el nombre del host de laboratorio aparece
 `<lab-host>`, su version de kernel como `<kernel-version>` y la ruta de configuracion de
 gdb como `<gdbinit>`. Son marcadores de redaccion: la salida de los comandos se conserva
 tal cual, solo se retiran esos identificadores del equipo.
+| `9bie-pure-off-aslr-on-10run.txt` | 9bie chain with `display_errors=Off` on 8.4.26 and ASLR on, 10 runs: the pure-off variant, every run stops at stage 1 |
+| `chain-d-eg-shutdown.txt` | Chain D closed cleanly: forged `HashTable` to `zif_system`, then exit, no stale `EG(objects_store)` read |
+| `chain-e-aslr-sweep-387.txt` | Chain E FPM sweep, 387 runs with ASLR on and off: success collapses with ASLR on under `KeepAlive On` |

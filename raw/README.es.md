@@ -26,3 +26,6 @@ Este directorio contiene capturas de terminal redactadas y sanitizadas provenien
 | `fixed-branches-verify.txt` | Arnés OOM/RCE en 8.5.12 / 8.3.36 / 8.2.35: 0/3, bloqueado en etapa 1 (`EVIDENCE.md` sección 3) |
 
 Las matrices completas y su análisis se detallan en `EVIDENCE.md` y `METHODOLOGY.md`. No se distribuye código ejecutable de terceros.
+| `9bie-pure-off-aslr-on-10run.txt` | cadena 9bie con `display_errors=Off` en 8.4.26 y ASLR activo, 10 corridas: la variante pura, todas se detienen en la etapa 1 |
+| `chain-d-eg-shutdown.txt` | cadena D cerrada en limpio: `HashTable` falsificada hasta `zif_system` y salida, sin lectura stale de `EG(objects_store)` |
+| `chain-e-aslr-sweep-387.txt` | barrido de la cadena E en FPM, 387 corridas con ASLR activo y desactivado: el exito se cae con ASLR activo y `KeepAlive On` |
