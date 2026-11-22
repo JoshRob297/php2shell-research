@@ -30,3 +30,10 @@ repetitions gave 0/3 with ASLR on and 0/3 with ASLR off; the 4000-byte cookie is
 No third-party exploit code is included here.
 
 The full command lines and configuration are in `EVIDENCE.md` and `METHODOLOGY.md`.
+
+## Redaccion de laboratorio
+
+En las transcripciones de esta carpeta el nombre del host de laboratorio aparece como
+`<lab-host>`, su version de kernel como `<kernel-version>` y la ruta de configuracion de
+gdb como `<gdbinit>`. Son marcadores de redaccion: la salida de los comandos se conserva
+tal cual, solo se retiran esos identificadores del equipo.

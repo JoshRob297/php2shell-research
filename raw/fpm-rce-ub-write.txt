@@ -13,10 +13,10 @@ Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
 warning: File "/usr/local/sbin/php-fpm" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
 To enable execution of this file add
 	add-auto-load-safe-path /usr/local/sbin/php-fpm
-line to your configuration file "/root/.config/gdb/gdbinit".
+line to your configuration file "<gdbinit>".
 To completely disable this security protection add
 	set auto-load safe-path /
-line to your configuration file "/root/.config/gdb/gdbinit".
+line to your configuration file "<gdbinit>".
 For more information about this security protection see the
 "Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
 	info "(gdb)Auto-loading safe path"

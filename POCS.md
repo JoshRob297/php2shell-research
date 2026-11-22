@@ -40,7 +40,7 @@ not redistribute them.
   - **Stage 2 (Code Leak):** 1 producer (251 KB multipart OOM) + 8 pipelined consumers -> extracts 16 B cookie disclosing `zval_ptr_dtor` (`0x112930` offset), calculating `zif_system = zval_ptr_dtor - 0x204BC0`.
   - **Stage 3 (Callback):** 1 POST (368 KB) deploying a 384-byte forged `HashTable` overlapping a fake call frame and `zend_string` command. PHP request cleanup reads `pDestructor` as `zif_system` and executes the command.
   - **Exfiltration:** Scans `/proc/self/fd/` to write stdout directly back to the active accepted HTTP client socket.
-- **Independent Lab Verification:** Replicated in our `cachy` environment on 2026-10-26 against `php:8.4.26-fpm-alpine3.23` + Nginx; achieved full command execution (UID 0) and recovered the test flag.
+- **Independent Lab Verification:** Replicated in our lab environment on 2026-10-26 against `php:8.4.26-fpm-alpine3.23` + Nginx; achieved full command execution (UID 0) and recovered the test flag.
 
 ## 9bie: ASLR-bypass exploit
 

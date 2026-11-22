@@ -1,5 +1,5 @@
 # 9bie ASLR-bypass chain: 5 runs with ASLR disabled, container restarted before each run
-# host: cachy kernel: 6.18.48-1-cachyos-lts container: p2s-off (php:8.4.26-apache, platform linux/amd64, --security-opt seccomp=unconfined)
+# host: <lab-host> kernel: <kernel-version> container: p2s-off (php:8.4.26-apache, platform linux/amd64, --security-opt seccomp=unconfined)
 # command override: setarch x86_64 -R apache2-foreground (ADDR_NO_RANDOMIZE inherited by forked workers)
 # host randomize_va_space=2 (the per-process personality disables randomization)
 # profile: display_errors=On, memory_limit=8M, post_max_size=64M, MaxRequestWorkers=1, session.upload_progress.enabled=On

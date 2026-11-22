@@ -1,5 +1,5 @@
 # 9bie ASLR-bypass chain: 8 runs, container restarted before each run (fresh ASLR layout)
-# host: cachy kernel: 6.18.48-1-cachyos-lts container: p2s-rce2 (php:8.4.26-apache, platform linux/amd64)
+# host: <lab-host> kernel: <kernel-version> container: p2s-rce2 (php:8.4.26-apache, platform linux/amd64)
 # ASLR: /proc/sys/kernel/randomize_va_space=2 (host)
 # profile: display_errors=On, memory_limit=8M, post_max_size=64M, MaxRequestWorkers=1, session.upload_progress.enabled=On
 # each run: docker restart p2s-rce2; wait for HTTP 200; python3 exploit.py -u http://127.0.0.1:18196/index.php --docker-container p2s-rce2 --profile bookworm
