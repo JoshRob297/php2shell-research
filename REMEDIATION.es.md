@@ -8,16 +8,23 @@ Este documento detalla las soluciones técnicas para mitigar y erradicar las vul
 
 ## 1. Aplicación de Parches
 
-Actualice de inmediato a una versión oficial corregida:
+Actualice de inmediato a una versión oficial corregida (corte al `2026-11-22`):
 
-| Rama PHP | Versión Corregida |
-|---|---|
-| 8.2 | 8.2.35 |
-| 8.3 | 8.3.36 |
-| 8.4 | 8.4.27 |
-| 8.5 | 8.5.12 |
+| Rama PHP | Versión Corregida (`CVE-2026-109618/109619`) | Última Versión Corregida (`+ CVE-2026-115560` y ola `2026-11-19`) |
+|---|---|---|
+| 8.2 | 8.2.35 (`2026-10-21`) | **8.2.36** (`2026-11-19`) |
+| 8.3 | 8.3.36 (`2026-10-21`) | **8.3.37** (`2026-11-19`) |
+| 8.4 | 8.4.27 (`2026-10-21`) | **8.4.28** (`2026-11-19`) |
+| 8.5 | 8.5.12 (`2026-10-21`) | **8.5.13** (`2026-11-19`) |
+| 8.6 | — | **8.6.0** (`2026-11-20`) |
 
-El parche del fabricante resuelve la clase de OOM y corrupción de estado (CVE-2026-109618 / CVE-2026-109619). No corrige por sí solo las cadenas a nivel aplicativo que requieren controles adicionales de configuración (sección 3).
+El parche de emergencia del `2026-10-21` (`8.2.35 / 8.3.36 / 8.4.27 / 8.5.12`) resuelve la clase de OOM y corrupción de estado (`CVE-2026-109618` / `CVE-2026-109619`). Las versiones del `2026-11-19 / 2026-11-20` (`8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0`) corrigen además `CVE-2026-115560` (`GHSA-658j-r8rw-q6mx`, CVSS v4.0 `9.2 CRITICAL`) y ~14 CVEs de la segunda ola. No corrigen por sí solas las cadenas a nivel aplicativo (y el PR `#22113` de `php-src` cerró sin merge el `2026-11-14`), que siguen requiriendo controles de configuración (secciones 2 y 3).
+
+### Avisos de distribuciones (verificado el `2026-11-22`)
+
+- **Debian**: `DSA-6574-1` (`CVE-2026-109618/109619`) y `DSA-6641-1` (`CVE-2026-115560`) registrados para `php8.2` y `php8.4`.
+- **Ubuntu**: `USN-8948-1` y `USN-8948-2` (`2026-10-21`) cubren `CVE-2026-109618/109619` (`php8.1/8.3/8.5` y ESM `5..7.4`); los paquetes para `CVE-2026-115560` siguen en `needs-triage` sin USN publicado al `2026-11-22` (mantener `session.upload_progress.enabled=0` hasta recibir paquete).
+- **Red Hat**: `RHSB-2026-013` rastrea `109618/109619`; `CVE-2026-115560` figura como `Critical` (`2026-11-19`), con RHEL 9/10 afectados y RHEL <=8.0 mitigado al deshabilitar upload progress.
 
 ### Verificación del Parche
 
@@ -43,7 +50,7 @@ El parche oficial es el control primario obligatorio. Las siguientes directivas 
 | Control | Riesgo que Mitiga | Consideraciones Operativas |
 |---|---|---|
 | `session.use_strict_mode=1` | Rechaza IDs de sesión no inicializados; bloquea la variante con SID fijo de la Cadena A | Compatible con manejadores de archivos y Redis (`phpredis`); validar flujos de login |
-| `session.use_only_cookies=1` | Evita que IDs de sesión viajen en URL o POST en flujos normales | No es suficiente por sí solo para upload progress (el PR #22113 es la guardia faltante) |
+| `session.use_only_cookies=1` | Evita que IDs de sesión viajen en URL o POST en flujos normales | No es suficiente por sí solo para upload progress (el PR #22113, la guardia faltante, cerró sin merge el `2026-11-14`; mantener `session.use_strict_mode=1`) |
 | `session.upload_progress.enabled=0` | Elimina la primitiva de escritura en sesión durante cargas multipart | Deshabilitar si la aplicación no requiere barras de progreso nativas |
 | `session.upload_progress.cleanup=1` | Elimina datos de progreso al finalizar la petición | Valor por defecto; reduce la ventana de carrera en Cadena A |
 | Límites de cuerpo y buffering | Dificulta la saturación de workers y el emparejamiento para OOM | Balancear con límites legítimos de subida |

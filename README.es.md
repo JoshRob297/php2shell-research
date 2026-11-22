@@ -3,7 +3,7 @@
 # php2shell — Verificación Independiente y Auditoría de Límites de Explotación
 ### CVE-2026-109618 · CVE-2026-109619 · CVE-2026-115560
 
-[![Release](https://img.shields.io/badge/Release-v1.14.0_(2026--11--09)-0284c7?style=flat-square&logo=github)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.14.0)
+[![Release](https://img.shields.io/badge/Release-v1.15.0_(2026--11--22)-0284c7?style=flat-square&logo=github)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.0)
 [![Target](https://img.shields.io/badge/Objetivos_PHP-8.2_·_8.3_·_8.4_·_8.5-334155?style=flat-square)](#)
 [![CVSS](https://img.shields.io/badge/CVSS_v4.0-9.2_CRÍTICO-b91c1c?style=flat-square)](#)
 [![ASLR](https://img.shields.io/badge/ASLR-Ventana_Cookie_1.88_MB-d97706?style=flat-square)](#)
@@ -19,7 +19,7 @@ Contacto: Telegram [@JocesLab](https://t.me/JocesLab) · correo [joshrob.sec@pro
 ---
 </div>
 
-- **Estado**: Publicación v1.9.2, 2026-11-09 (verificación del estado de parches contra php.net y php-src, más el puntero de v1.0.0 a la última; calibración en imágenes oficiales de distribución, pruebas de aislamiento de stdout en FastCGI, desambiguación de arquitecturas SAPI, alcance de ASLR medido por tamaño de lectura, transcripciones por corrida de la cadena 9bie y arnés de medición publicado).
+- **Estado**: Publicación v1.15.0, 2026-11-22 (actualización del estado de parches y escena pública: PHP 8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 publicados el 2026-11-19 y 8.6.0 el 2026-11-20; `CVE-2026-115560` / `GHSA-658j-r8rw-q6mx` publicado y corregido con CVSS v4.0 de 9.2; `php-src#22113` cerrado sin merge el 2026-11-14; incorporados Debian `DSA-6574-1` / `DSA-6641-1`, Ubuntu `USN-8948-1/2`, `murrez/php2shell` y `rapid7/metasploit-framework#22139`; continúa sobre v1.14.0 con matriz de portabilidad, cronología de divulgación, aislamiento stdout en FastCGI, alcance de ASLR, transcripciones 9bie y arnés de medición publicado).
 - **Alcance**: Ramas de PHP 8.4.x y adyacentes (8.2, 8.3, 8.5), imágenes oficiales en contenedores, código público de prueba de concepto (PoC) y reproducción independiente en laboratorio.
 - **Alcance aplicativo**: Se utilizó un entorno de prueba de Nextcloud 33.0.x (PHP 8.4.21, Apache `mod_php` prefork) para validar la exposición de configuración y nivel de parche. La prueba de RCE se obtuvo sobre la imagen oficial `php:8.4.26-apache`. El fallo reside en el inicio de la petición de PHP, no en el código de Nextcloud.
 - **Artefactos**: `PORTABILITY.es.md` (la matriz medida de qué condiciona la cadena), `TIMELINE.es.md` (cronología de la divulgación con fuentes), `CHAIN-E.es.md` (el brazo FPM, medido: layout, precondiciones y las rutas que no funcionaron), `RELIABILITY.es.md` (qué decide si dispara, y con qué frecuencia), `CHAIN-D.es.md` (el object store en el shutdown, medido: resultado negativo con su alcance), versiones formales en PDF (`REPORT.pdf` y `RESUMEN.pdf`), instrumentación de laboratorio reproducible (`tooling/labkit/` y `tooling/docker-compose.yml`), herramienta de diagnóstico no destructiva (`tooling/checker/`), calculadoras offline de alcanzabilidad y reglas de detección.
@@ -37,7 +37,7 @@ Se asignaron tres CVEs al grupo de fallos en el inicio de petición y manejo de 
 
 Las vulnerabilidades son pre-autenticación y ocurren durante el inicio de la petición HTTP antes del enrutamiento de la aplicación. En despliegues vulnerables prefork o con workers persistentes (Apache `mod_php` o servidor CLI `php -S`) con `session.upload_progress` habilitado y un cuerpo de petición suficientemente grande, un atacante remoto no autenticado puede corromper el estado del worker, filtrar memoria del proceso (bases del heap de Zend y punteros a funciones) y lograr ejecución remota de código (RCE) como el usuario del servidor web (verificado 100% en laboratorio mediante la Cadena D con tablas `HashTable` forjadas hacia `zif_system`).
 
-El fabricante corrigió la clase principal de OOM/corrupción de estado (CVE-2026-109618 / CVE-2026-109619) en PHP 8.4.27 (junto con 8.3.36, 8.2.35 y 8.5.12). La corrección acota la longitud de las peticiones y limpia de forma segura las variables globales de inicio, pero no aborda cadenas de deserialización a nivel de aplicación ni CVE-2026-115560 (mitigado con `session.upload_progress.enabled=0`). En pools aislados de PHP-FPM, el manejo de caídas (`exit 70`) neutraliza por completo el canal de fuga de cookies in-band, aunque la herencia del proceso Master prefork deja a los workers hijos con 0 bits de entropía de ASLR entre reinicios.
+El fabricante corrigió la clase principal de OOM/corrupción de estado (CVE-2026-109618 / CVE-2026-109619) en PHP 8.4.27 (junto con 8.3.36, 8.2.35 y 8.5.12 el 2026-10-21), y publicó posteriormente `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13` (`2026-11-19`) y `8.6.0` (`2026-11-20`), que resuelven `CVE-2026-115560` (`GHSA-658j-r8rw-q6mx`, CVSS v4.0 `9.2 CRITICAL`) y la segunda ola de CVEs (`session.upload_progress.enabled=0` sigue como mitigación en versiones anteriores). Las correcciones acotan la longitud de las peticiones y limpian de forma segura las variables globales de inicio, pero no abordan cadenas de deserialización a nivel de aplicación (y `php-src#22113` cerró sin merge el `2026-11-14`). En pools aislados de PHP-FPM, el manejo de caídas (`exit 70`) neutraliza por completo el canal de fuga de cookies in-band, aunque la herencia del proceso Master prefork deja a los workers hijos con 0 bits de entropía de ASLR entre reinicios.
 
 ---
 
@@ -53,7 +53,7 @@ Los límites técnicos clave establecidos mediante falsificación empírica en l
 | **SAPI PHP-FPM** (Aislamiento de Caída) | El worker aborta en OOM (`exit 70`); se genera worker nuevo con heap limpio | `SIN CANAL DE LEAK EN COOKIE` |
 | **Fuga In-Band por Cookie** (ASLR Activo) | Revela 47 punteros de free-list (base de chunk); acota `libphp` a 1.88 MB (481 págs) con lectura de 4000 B; con 0xC8000 lo fija (cadena 9bie, 8/8) | `ACOTADO CON 4000 B` |
 | **Workers Persistentes** (`php -S` / `mod_php`) | El worker persiste tras OOM; la cadena de `HashTable` forjada -> `zif_system` alcanza ejecución de comandos (no la variante de `EG` colgante, ver COVERAGE) | `RCE REMOTO TOTAL (VERIFICADO)` |
-| **CVE-2026-115560** (Cambio de Serializador) | Cambio de `php_binary` a `php` antes de `session_start()`; falla la decodificación | `INFORMATIVO (NO CORREGIDO)` |
+| **CVE-2026-115560** (Cambio de Serializador) | `GHSA-658j-r8rw-q6mx` (`CVSS 4.0: 9.2 CRITICAL`); cambio de `php_binary` a `php` antes de `session_start()`, fallo de decode observado en `8.4.26`; corregido en `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0` | `PARCHADO (8.2.36+ / 8.4.28+)` |
 
 ```
                     GEOMETRÍA DEL ASIGNADOR DE MEMORIA (Zend MM)
@@ -105,7 +105,7 @@ La evaluación empírica de la primitiva E-OOM en PHP-FPM 8.4.26 (`fpmdbg` detr�
 | mod_php 8.4.26 | `display_errors=Off` · ASLR Off | RCE alcanzado (3/3 ejecuciones exitosas, `uid=33`) | `CONFIRMADO` | Sección 1 |
 | mod_php 8.4.26 | `display_errors=Off` · ASLR On | Cadena de cookie: solo divulgación de heap con 4000 B (ventana de 1.88 MB), 0/3 RCE. Cadena 9bie anterior: 0/3 en el perfil de laboratorio, se detiene en la etapa 1 (`raw/9bie-display-off-3run.txt`); cadena `pure/` del upstream: **10/10** en stock 128M/150 workers con `display_errors=Off` y ASLR On (`raw/9bie-pure-off-aslr-on-10run.txt`), 0/5 en 8.4.27 | `NO ALCANZADO` | Sección 11 |
 | FPM 8.4.26 (Leak) | FastCGI Stream · ASLR On | Worker muere en OOM (`exit 70`, 502); worker nuevo con heap limpio | `SIN CANAL` | Sección 10 |
-| CVE-2026-115560 | `php_binary` + runtime `ini_set()` | Fallo de decode observado; sin impacto en seguridad de memoria | `NO CONCLUYENTE` | Sección 12 |
+| CVE-2026-115560 | `php_binary` + runtime `ini_set()` (`8.4.26`) | Fallo de decode observado; sin impacto en seguridad de memoria; corregido upstream el `2026-11-19` (`8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0`) | `NO CONCLUYENTE (PARCHADO 8.2.36+/8.4.28+)` | Sección 12 |
 | Chunked `post_max_size` | Sin parche (8.2.34 / 8.3.35 / 8.4.26) | 30M parsea completo, 70M causa OOM en límite de 128M | `BYPASS CONFIRMADO` | Sección 12 |
 | Chunked `post_max_size` | Parchado (8.4.27 / 8.5.12) | Rechazado: `Actual POST length does not match Content-Length` | `PARCHADO` | Sección 12 |
 | Cadena D (`EG` en shutdown) | `mod_php` sin parche | cabecera de `EG(objects_store)` idéntica antes/después de OOM, store vacío en el shutdown; sin crash | `NO SOSTENIDO como store obsoleto` — la variante de buckets es otra y sigue abierta | Sección 12, `CHAIN-D.es.md` |

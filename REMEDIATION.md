@@ -9,18 +9,32 @@ specific environment.
 
 ## 1. Patch
 
-Upgrade to a fixed PHP release:
+Upgrade to a fixed PHP release (current wave as of `2026-11-22`):
 
-| Branch | Fixed release |
-|---|---|
-| 8.2 | 8.2.35 |
-| 8.3 | 8.3.36 |
-| 8.4 | 8.4.27 |
-| 8.5 | 8.5.12 |
+| Branch | Fixed release (`CVE-2026-109618/109619`) | Latest fixed release (`+ CVE-2026-115560` & `2026-11-19` wave) |
+|---|---|---|
+| 8.2 | 8.2.35 (`2026-10-21`) | **8.2.36** (`2026-11-19`) |
+| 8.3 | 8.3.36 (`2026-10-21`) | **8.3.37** (`2026-11-19`) |
+| 8.4 | 8.4.27 (`2026-10-21`) | **8.4.28** (`2026-11-19`) |
+| 8.5 | 8.5.12 (`2026-10-21`) | **8.5.13** (`2026-11-19`) |
+| 8.6 | — | **8.6.0** (`2026-11-20`) |
 
-The vendor fix addresses the OOM/state-corruption class (CVE-2026-109618 / CVE-2026-109619).
-It does **not** fix every request-level chain that public PoCs group under php2shell; see
-section 3.
+The `2026-10-21` emergency fix (`8.2.35 / 8.3.36 / 8.4.27 / 8.5.12`) addresses the
+OOM/state-corruption class (`CVE-2026-109618` / `CVE-2026-109619`). The `2026-11-19 / 2026-11-20`
+releases (`8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0`) additionally resolve `CVE-2026-115560`
+(`GHSA-658j-r8rw-q6mx`, CVSS v4.0 `9.2 CRITICAL`) and ~14 second-wave CVEs. These releases do
+**not** fix every request-level chain that public PoCs group under php2shell (and `php-src` PR
+`#22113` was closed without merge on `2026-11-14`); see sections 2 and 3.
+
+### Distribution advisories (checked `2026-11-22`)
+
+- **Debian**: `DSA-6574-1` (`CVE-2026-109618/109619`) and `DSA-6641-1` (`CVE-2026-115560`) tracked
+  for `php8.2` and `php8.4`.
+- **Ubuntu**: `USN-8948-1` and `USN-8948-2` (`2026-10-21`) cover `CVE-2026-109618/109619`
+  (`php8.1/8.3/8.5` and ESM `5..7.4`); `CVE-2026-115560` packages remain `needs-triage` without a
+  published USN as of `2026-11-22` (keep `session.upload_progress.enabled=0` until packaged).
+- **Red Hat**: `RHSB-2026-013` tracks `109618/109619`; `CVE-2026-115560` is rated `Critical`
+  (`2026-11-19`), with RHEL 9/10 affected and RHEL <=8.0 mitigated by disabling upload progress.
 
 ### Verify the patch
 
@@ -47,7 +61,7 @@ chains.
 | Control | What it addresses | Notes |
 |---|---|---|
 | `session.use_strict_mode=1` | Rejects uninitialized session IDs; blocks the fixed-SID variant of chain A in our tests | Compatible with file and Redis session handlers; test login flows after enabling |
-| `session.use_only_cookies=1` | Prevents URL/POST session IDs in normal session startup | Not sufficient alone for upload progress; PR #22113 is the missing guard |
+| `session.use_only_cookies=1` | Prevents URL/POST session IDs in normal session startup | Not sufficient alone for upload progress; PR #22113 (the missing guard) was closed without merge on `2026-11-14`, so keep `session.use_strict_mode=1` |
 | `session.upload_progress.enabled=0` | Removes the upload-progress session write primitive | Only if the application does not need upload progress |
 | `session.upload_progress.cleanup=On` | Removes progress data at request end; reduces the A window | The default; a slow-upload race was not reproduced in 2 attempts, but this is not a formal guarantee |
 | Request-body limits / buffering | Makes OOM pairing harder; buffering proxies block the multi-worker pairing path | Balance against legitimate large uploads |
@@ -141,9 +155,12 @@ request startup.
 
 Decision order:
 
-1. **Version.** `php -v`. At or above 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12: the
-   vendor class is fixed. Stop for the OOM chains; continue only if you are
-   validating request-level chains (section 3).
+1. **Version.** `php -v`. At or above `8.2.35 / 8.3.36 / 8.4.27 / 8.5.12`: the
+   OOM class (`CVE-2026-109618/109619`) is fixed. At or above
+   `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0`: `CVE-2026-115560` and the
+   `2026-11-19` wave are also fixed (if still on `8.4.27/8.5.12`, keep
+   `session.upload_progress.enabled=0`). Stop for the OOM chains; continue only
+   if you are validating request-level chains (section 3).
 2. **`session.upload_progress.enabled`.** If `Off`, the primary vector for the
    OOM chains is not reachable. Continue for inventory, not for scanning.
 3. **Resource limits.** Run `tooling/oom_reach.py` with the effective values:

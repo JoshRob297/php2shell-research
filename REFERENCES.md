@@ -6,11 +6,18 @@
 
 ## Primary
 
-- PHP advisory archive: https://www.php.net/archive/2026.php#2026-10-21-5
+- PHP advisory archive (wave 1, 2026-10-21): https://www.php.net/archive/2026.php#2026-10-21-5
+- PHP preventive advisory (CVE-2026-115560, 2026-10-23): https://www.php.net/archive/2026.php#2026-10-23-1
+- PHP advisory archive (wave 2: 8.2.36 / 8.3.37 / 8.4.28 / 8.5.13, 2026-11-19):
+  https://www.php.net/archive/2026.php#2026-11-19-3
+- PHP 8 ChangeLog: https://www.php.net/ChangeLog-8.php
 - GHSA-2026-109618: https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w
 - GHSA-2026-109619: https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp
+- GHSA-658j-r8rw-q6mx (CVE-2026-115560): https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx
 - NVD CVE-2026-109618: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-109618
 - NVD CVE-2026-109619: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-109619
+- NVD CVE-2026-115560: https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-115560
+- MITRE CVE-2026-115560: https://cveawg.mitre.org/api/cve/CVE-2026-115560
 - Openwall: https://www.openwall.com/lists/oss-security/2026/10/21/6
 - oss-sec, CVE-2026-115560 informational advisory:
   https://seclists.org/oss-sec/2026/q4/359
@@ -20,9 +27,24 @@
   https://www.bleepingcomputer.com/news/security/amazon-says-php2shell-exploitation-began-4-days-before-patches
 - Red Hat RHSB-2026-013 (CVE-2026-109618/109619/115560):
   https://access.redhat.com/security/vulnerabilities/RHSB-2026-013
+- Red Hat CVE-2026-115560 API:
+  https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2026-115560.json
+- Debian Security Tracker (DSA-6574-1, CVE-2026-109618/109619):
+  https://security-tracker.debian.org/tracker/CVE-2026-109618
+- Debian Security Tracker (DSA-6641-1, CVE-2026-115560):
+  https://security-tracker.debian.org/tracker/CVE-2026-115560
+- Ubuntu USN-8948-1 / USN-8948-2 (CVE-2026-109618/109619):
+  https://ubuntu.com/security/notices/USN-8948-1.json
+- Ubuntu CVE-2026-115560 tracker:
+  https://ubuntu.com/security/cves/CVE-2026-115560.json
+- CISA KEV JSON feed:
+  https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- Siemens advisories (`ssa-166980`, `ssa-566435`, `ssa-566512` via NVD):
+  https://cert-portal.siemens.com/productcert/html/ssa-166980.html
+  https://cert-portal.siemens.com/productcert/html/ssa-566435.html
 - PHP Foundation: https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/
 - PHP 8.4.27 NEWS: https://github.com/php/php-src/blob/PHP-8.4.27/NEWS
-- PR php-src #22113 (open): https://github.com/php/php-src/pull/22113
+- PR php-src #22113 (closed without merge, 2026-11-14): https://github.com/php/php-src/pull/22113
 - PR php-src #22113 diff: https://github.com/php/php-src/pull/22113.diff
 
 ## Analysis and reporting
@@ -49,6 +71,10 @@
 - dinosn, lab-assisted: https://github.com/dinosn/php-cve-2026-10961x-lab-poc
 - php2shellbt, scanner (false positive): https://github.com/pentestershell/php2shellbt
 - eness, placeholder: https://github.com/eness/php2shell-CVE-2026-109618-CVE-2026-109619-PoC
+- murrez, hybrid framework (109618/109619/115560; referenced by NVD in CVE-2026-115560):
+  https://github.com/murrez/php2shell
+- rapid7/metasploit-framework PR #22139 (`Attempt at php2shell`, open without merge as of 2026-11-22):
+  https://github.com/rapid7/metasploit-framework/pull/22139
 
 ## Platform and configuration
 

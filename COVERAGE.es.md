@@ -4,19 +4,32 @@
 
 ---
 
-## Estado de parches (verificado el 2026-11-09)
+## Estado de parches (verificado el 2026-11-22)
 
-- **La última versión estable es 8.4.27 / 8.5.12** (21 oct). No ha salido 8.4.28 ni 8.5.13:
-  ambas están etiquetadas como RC1 el 3–4 de noviembre, solo para pruebas.
-- **CVE-2026-115560 no tiene arreglo estable.** El aviso completo sigue sin publicarse y la
-  mitigación del 23 de oct sigue vigente: `session.upload_progress.enabled=0`.
+- **Las últimas versiones estables son 8.2.36, 8.3.37, 8.4.28, 8.5.13** (anunciadas el 19 nov,
+  tags/releases en GitHub el 21 nov) **y 8.6.0** (20 nov), que reemplazan los releases de
+  emergencia del 21 oct (`8.2.35 / 8.3.36 / 8.4.27 / 8.5.12`). Incluyen la corrección de
+  `CVE-2026-115560` y ~14 CVEs nuevos de la segunda ola del 19 nov. Las mediciones de laboratorio
+  en §§1–5 se ejecutaron sobre `8.4.21`, `8.4.26`, `8.4.27`, `8.5.12`, `8.3.36` y `8.2.35`; las
+  versiones de noviembre no fueron re-ejecutadas en laboratorio.
+- **CVE-2026-115560 (`GHSA-658j-r8rw-q6mx`) ya cuenta con parche estable y publicación oficial.**
+  Publicado el `2026-11-19` (`14:42Z` MITRE / `15:17Z` NVD; NVD `Awaiting Analysis`, CVSS v4.0
+  `9.2 CRITICAL` CNA). Corregido en `8.2.36`, `8.3.37`, `8.4.28`, `8.5.13` y `8.6.0`. Sigue
+  ausente de CISA KEV al `2026-11-22`. En ramas anteriores (`8.4.27 / 8.5.12`), sigue vigente la
+  mitigación del 23 oct: `session.upload_progress.enabled=0`.
 - **`ext/session: prevent creation of fixed sid in php_session_rfc1867` (PR #22113 de php-src)
-  sigue abierto**, así que la guarda de SID fijo que la sección 3 registra como ausente sigue
-  ausente en todas las versiones.
+  fue cerrado sin merge el `2026-11-14`**, así que la guarda de SID fijo que la sección 3
+  registra como ausente sigue ausente; `session.use_strict_mode=1` sigue siendo el control
+  necesario.
 - **8.4.27 / 8.5.12 trajeron una regresión**: GH-24488, doble liberación en el GC de
-  `SimpleXMLElement` que termina en `zend_mm_heap corrupted`. Corregida en php-src para 8.4.28,
-  que no ha salido. Si un host en 8.4.27 corrompe el heap con uso intensivo de SimpleXML, no es
-  este clúster.
+  `SimpleXMLElement` que termina en `zend_mm_heap corrupted`. Corregida en php-src para `8.4.28`,
+  publicada el `2026-11-19`. Si un host aún en `8.4.27` corrompe el heap con uso intensivo de
+  SimpleXML, no es este clúster.
+- **Avisos de distribuciones (verificado el `2026-11-22`)**: Debian Security Tracker registra
+  `DSA-6574-1` (`CVE-2026-109618/109619`) y `DSA-6641-1` (`CVE-2026-115560`) para `php8.2` y
+  `php8.4`. Ubuntu publicó `USN-8948-1` y `USN-8948-2` (`2026-10-21`) para `CVE-2026-109618/109619`;
+  los paquetes para `CVE-2026-115560` siguen en `needs-triage` sin USN publicado. Red Hat rastrea
+  el grupo bajo `RHSB-2026-013` y clasifica `CVE-2026-115560` como `Critical` (`2026-11-19`).
 
 Definiciones de estado:
 
@@ -35,7 +48,7 @@ Definiciones de estado:
 | RCE, `display_errors=Off`, ASLR On | No probado | **alcanzado 10/10** con la cadena `pure/` del upstream en stock 128M/150 workers (10 bases `libphp` distintas, ejecución real de comando), 0/5 en 8.4.27; nuestra cadena de cookie 0/3 y la cadena 9bie anterior 0/3 | pass | No probado | Reclamación 12/12 retractada; la cookie de 4000 B depende del estado y la lectura de 0xC8000 necesita salida de errores para la etapa 1 |
 | FPM decode OOM / `BG(unserialize)` colgante | No probado | Crash UAF determinista (502) comprobado en watchpoint; con struct reclamado por multipart, escritura controlada de 16 B en `sapi_module.ub_write = &system` -> RCE en lab | No probado | No probado | CVE-2026-109619; mecanismo por defecto = enlace de free-list sobre `used_slots`; variante controlada = fake `var_dtor_entries` (ASLR off, sesión de 24 B); 8.4.27 estable |
 | Divulgación de memoria vía cookie | No probado | Parcial (cookie de 4000 B revela punteros de heap; HashTable inalcanzable; libphp acotado a ~1.88 MB con esa lectura, fijado con `zend_string` de 0xC8000 -- cadena 9bie, 8/8 con ASLR On) | pass | pass (0/3) | Dependiente de geometría; ramas fijadas: fuga no reproducible |
-| CVE-2026-115560 (Informativo, 2026-10-23) | No probado | No probado | No corregido | No probado | Condición estrecha (config `php_binary` + `ini_set()` a `php` en runtime); mitigación `session.upload_progress.enabled=0` |
+| CVE-2026-115560 (`GHSA-658j-r8rw-q6mx`) | No probado | No probado | No corregido (parchado en 8.4.28) | No probado (parchado en 8.5.13) | Publicado 2026-11-19 (CVSS 4.0 `9.2 CRITICAL`); corregido en `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0` (no re-probado en lab); mitigación previa `session.upload_progress.enabled=0` |
 
 Ramas fijadas 8.3.36 y 8.2.35 (mismo arnés, 3 corridas c/u): 0/3, bloqueadas en etapa 1 (fuga de heap). Registro crudo: `raw/fixed-branches-verify.txt`.
 
@@ -58,7 +71,7 @@ Ramas fijadas 8.3.36 y 8.2.35 (mismo arnés, 3 corridas c/u): 0/3, bloqueadas en
 |---|---|---|
 | 8.4.27 incluye arreglo para OOM/corrupción | pass | `NEWS`, diff de código fuente, control 0/5 |
 | 8.4.27 reinicia `PS(serializer)` | fail (no presente; sin residuo explotable: handler e INI se mantienen emparejados) | Diff de código fuente + prueba de aborto por directorio |
-| 8.4.27 incluye PR #22113 (guardia de SID fijo) | fail (no presente) | PR abierto; diff de código fuente |
+| 8.4.27 incluye PR #22113 (guardia de SID fijo) | fail (no presente) | PR cerrado sin merge (2026-11-14); diff de código fuente |
 | `session.use_strict_mode=1` bloquea SID fijo en A | pass | Laboratorio en 8.4.26 / 8.4.27 / 8.5.12 |
 | `session.use_only_cookies=1` por sí solo bloquea A | fail | A tuvo éxito con SID enviado exclusivamente en multipart |
 | `session.upload_progress.enabled=0` bloquea A | No probado (bloqueo esperado) | La Cadena A exige este manejador |

@@ -3,7 +3,7 @@
 # php2shell — Independent Verification & Exploitation Boundary Audit
 ### CVE-2026-109618 · CVE-2026-109619 · CVE-2026-115560
 
-[![Release](https://img.shields.io/badge/Release-v1.14.0_(2026--11--09)-0284c7?style=flat-square&logo=github)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.14.0)
+[![Release](https://img.shields.io/badge/Release-v1.15.0_(2026--11--22)-0284c7?style=flat-square&logo=github)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.0)
 [![Target](https://img.shields.io/badge/PHP_Targets-8.2_·_8.3_·_8.4_·_8.5-334155?style=flat-square)](#)
 [![CVSS](https://img.shields.io/badge/CVSS_v4.0-9.2_CRITICAL-b91c1c?style=flat-square)](#)
 [![ASLR](https://img.shields.io/badge/ASLR-Cookie_Window_1.88_MB-d97706?style=flat-square)](#)
@@ -19,7 +19,7 @@ Contact: Telegram [@JocesLab](https://t.me/JocesLab) · email [joshrob.sec@proto
 ---
 </div>
 
-- **Status**: public release v1.14.0, 2026-11-09 (portability matrix and disclosure timeline published, patch-state check against php.net and php-src, plus the v1.0.0→latest pointer; official stock distribution image calibration, FastCGI stdout isolation proofs, SAPI architecture disambiguation, measured ASLR scope per read size, per-run 9bie transcripts, and the published measurement harness).
+- **Status**: public release v1.15.0, 2026-11-22 (patch-state and public-scene update: PHP 8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 shipped 2026-11-19 and 8.6.0 on 2026-11-20; `CVE-2026-115560` / `GHSA-658j-r8rw-q6mx` published and patched with CVSS v4.0 9.2; `php-src#22113` closed without merge 2026-11-14; Debian `DSA-6574-1` / `DSA-6641-1`, Ubuntu `USN-8948-1/2`, `murrez/php2shell` and `rapid7/metasploit-framework#22139` tracked; builds on v1.14.0 portability matrix, disclosure timeline, FastCGI isolation proofs, ASLR scope, 9bie transcripts, and published measurement harness).
 - **Scope**: PHP 8.4.x and adjacent branches (8.2, 8.3, 8.5), official PHP container images, public proof-of-concept code, and independent lab reproduction.
 - **Application scope**: a Nextcloud 33.0.x test deployment (PHP 8.4.21, Apache `mod_php` prefork) was used to validate the exposed configuration and patch level. The RCE proof was obtained on the official `php:8.4.26-apache` image. The bug is in PHP request startup, not Nextcloud code.
 - **Artifacts**: `PORTABILITY.md` (the measured matrix of what gates the chain), `TIMELINE.md` (disclosure timeline with sources), `CHAIN-E.md` (the FPM arm, measured: layout, preconditions and the paths that did not work), `RELIABILITY.md` (what decides whether it fires, and how often), `CHAIN-D.md` (the object store at shutdown, measured: a negative result with its scope), formal typography PDF releases (`REPORT.pdf` and `RESUMEN.pdf`), reproducible lab instrumentation (`tooling/labkit/` and `tooling/docker-compose.yml`), non-destructive diagnostic tooling (`tooling/checker/`), offline reachability calculators, and detection rules.
@@ -35,7 +35,7 @@ Three CVEs were assigned to the cluster of bugs in PHP request startup and sessi
 
 The vulnerabilities are pre-authentication and execute during request startup before application-level routing. In vulnerable prefork or persistent worker deployments (Apache `mod_php` or `php -S` CLI server) with session upload progress enabled and a sufficiently large request body, an unauthenticated remote attacker can corrupt worker state, disclose process memory (Zend heap bases and function pointers), and achieve full remote code execution as the web user (verified 100% in lab via Chain D forged `HashTable` callbacks to `zif_system`).
 
-The vendor patched the primary OOM/state-corruption class (CVE-2026-109618 / CVE-2026-109619) in PHP 8.4.27 (alongside 8.3.36, 8.2.35, and 8.5.12). The vendor fix bounds request lengths and unwinds startup globals cleanly, but does not address application-layer deserialization chains or CVE-2026-115560 (mitigated via `session.upload_progress.enabled=0`). In isolated PHP-FPM pools, crash handling (`exit 70`) prevents the in-band cookie leak channel entirely, but prefork Master inheritance leaves child workers with 0 bits of ASLR entropy across respawns.
+The vendor patched the primary OOM/state-corruption class (CVE-2026-109618 / CVE-2026-109619) in PHP 8.4.27 (alongside 8.3.36, 8.2.35, and 8.5.12 on 2026-10-21), and subsequently shipped `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13` (`2026-11-19`) and `8.6.0` (`2026-11-20`), which resolve `CVE-2026-115560` (`GHSA-658j-r8rw-q6mx`, CVSS v4.0 `9.2 CRITICAL`) plus the second-wave PHP CVEs (`session.upload_progress.enabled=0` remains the interim mitigation on earlier builds). The vendor fixes bound request lengths and unwind startup globals cleanly, but do not address application-layer deserialization chains (and `php-src#22113` was closed without merge on `2026-11-14`). In isolated PHP-FPM pools, crash handling (`exit 70`) prevents the in-band cookie leak channel entirely, but prefork Master inheritance leaves child workers with 0 bits of ASLR entropy across respawns.
 
 ---
 
@@ -51,7 +51,7 @@ The key technical boundaries established by empirical lab falsification:
 | **PHP-FPM SAPI** (Crash Isolation) | Worker aborts on OOM (`exit 70`); fresh worker spawned with clean heap | `NO COOKIE LEAK CHANNEL` |
 | **In-band Cookie Leak** (ASLR On) | Discloses 47 free-list ptrs (chunk base); narrows `libphp` to 1.88 MB (481 pages) at a 4000-byte read; a 0xC8000 read pins it (9bie chain, 8/8) | `NARROWED AT 4000 B` |
 | **Persistent Workers** (`php -S` / `mod_php`) | Worker persists across OOM; the forged-`HashTable` -> `zif_system` chain reaches command execution (not the stale-`EG` variant, see COVERAGE) | `FULL REMOTE RCE (VERIFIED)` |
-| **CVE-2026-115560** (Serializer Switch) | Switch from `php_binary` to `php` before `session_start()`; decode failure observed | `INFORMATIONAL (UNFIXED)` |
+| **CVE-2026-115560** (Serializer Switch) | `GHSA-658j-r8rw-q6mx` (`CVSS 4.0: 9.2 CRITICAL`); switch from `php_binary` to `php` before `session_start()`, decode failure observed on `8.4.26`; fixed in `8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0` | `PATCHED (8.2.36+ / 8.4.28+)` |
 
 ```
                         MEMORY ALLOCATOR GEOMETRY (Zend MM)
@@ -104,7 +104,7 @@ Empirical evaluation of the E-OOM primitive on PHP-FPM 8.4.26 (`fpmdbg` behind N
 | `mod_php` 8.4.26 | `display_errors=Off` · ASLR On | Cookie-only chain: heap disclosure at 4000 B (1.88 MB window), 0/3 RCE. 9bie chain: 0/3 in the lab profile, stops at stage 1 (`raw/9bie-display-off-3run.txt`) | `NOT ACHIEVED` | Section 11 |
 | FPM 8.4.26 (Cookie Leak) | Single-worker pool | Worker aborts on OOM (`exit 70`, 502); fresh worker gets fresh 32B SID | `NO CHANNEL` | Section 11 |
 | `mod_php` (Leak + E-OOM) | Single-worker pool | Bailout clears `BG(unserialize)`; states mutually exclusive | `ROUTE CLOSED` | Section 11 |
-| CVE-2026-115560 | `php_binary` config + runtime `ini_set()` | Bounded attempt: decode failure observed, no memory safety impact | `INCONCLUSIVE` | Section 12 |
+| CVE-2026-115560 | `php_binary` config + runtime `ini_set()` (8.4.26) | Bounded attempt: decode failure observed, no memory safety impact; upstream fixed `2026-11-19` (`8.2.36 / 8.3.37 / 8.4.28 / 8.5.13 / 8.6.0`) | `INCONCLUSIVE (PATCHED 8.2.36+/8.4.28+)` | Section 12 |
 | Chunked `post_max_size` | Unpatched (8.2.34 / 8.3.35 / 8.4.26) | 30M parses full, 70M OOMs on 128M limit (worker lives) | `BYPASS CONFIRMED` | Section 12 |
 | Chunked `post_max_size` | Patched (8.4.27 / 8.5.12) | Rejected: `Actual POST length does not match Content-Length` | `PATCHED` | Section 12 |
 | Chain D (`EG` at shutdown) | Unpatched `mod_php` | `EG(objects_store)` header identical before/after OOM, store empty at shutdown; no crash | `UNSUPPORTED as a stale-store claim` — the bucket-array variant is separate and open | Section 12, `CHAIN-D.md` |
