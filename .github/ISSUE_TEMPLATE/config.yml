@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Methodology and scope
+    url: https://github.com/JoshRob297/php2shell-research/blob/main/METHODOLOGY.md
+    about: How findings are produced, and what the publication boundary excludes
+  - name: Contact and private disclosure
+    url: https://github.com/JoshRob297/php2shell-research/blob/main/CONTACT.md
+    about: Private channel for corrections that should not be public yet
