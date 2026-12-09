@@ -3,13 +3,13 @@
 # php2shell — Independent Verification & Exploitation Boundary Audit
 ### CVE-2026-109618 · CVE-2026-109619 · CVE-2026-115560
 
-[![Release](https://img.shields.io/badge/Release-v1.15.0_(2026--11--22)-0284c7?style=flat-square&logo=github)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.0)
+[![Release](https://img.shields.io/github/v/release/JoshRob297/php2shell-research?style=flat-square&logo=github&color=0284c7)](https://github.com/JoshRob297/php2shell-research/releases/latest)
 [![Target](https://img.shields.io/badge/PHP_Targets-8.2_·_8.3_·_8.4_·_8.5-334155?style=flat-square)](#)
 [![CVSS](https://img.shields.io/badge/CVSS_v4.0-9.2_CRITICAL-b91c1c?style=flat-square)](#)
 [![ASLR](https://img.shields.io/badge/ASLR-Cookie_Window_1.88_MB-d97706?style=flat-square)](#)
-[![PDF](https://img.shields.io/badge/Download-Technical_Report_(PDF)-059669?style=flat-square&logo=adobeacrobatreader)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.9.1)
+[![PDF](https://img.shields.io/badge/Report_PDF-last_formatted_v1.9.1-059669?style=flat-square&logo=adobeacrobatreader)](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.9.1)
 
-**An exhaustive memory-allocator & microarchitecture study by JoshRob**  
+**A measurement-first study of the memory allocator and microarchitecture by JoshRob**  
 *Independent verification of public ASLR bypass claims, chunked POST boundaries, and Zend MM free-list heap disclosure.*
 
 [English](README.md) · [Español](README.es.md)
