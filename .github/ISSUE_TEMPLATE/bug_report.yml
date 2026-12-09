@@ -1,0 +1,52 @@
+name: Correction report
+description: A documented measurement, claim or calculation does not hold
+title: "[CORRECTION] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository publishes measurements with their method. A correction needs the exact claim, the evidence that contradicts it, and the command or source that produced the evidence.
+  - type: input
+    id: document
+    attributes:
+      label: Document or file
+      placeholder: METHODOLOGY.md, RELIABILITY.md, tooling/checker/
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim being challenged
+      description: Quote the sentence or table row exactly, with the version tag.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Command, output, or public source that contradicts the claim.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "PHP 8.4.26-apache, x86_64, commit abc1234"
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Scope of the correction
+      description: Which conclusions change and which stay valid.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains no unpublished exploit code
+          required: true
+        - label: This report contains no third-party copyrighted material beyond a short quote
+          required: true
