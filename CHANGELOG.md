@@ -1,11 +1,24 @@
 # Changelog
 
-Documented revisions of the php2shell verification work. Each entry links to the published release; `v1.15.0` through `v1.15.2` are tagged but their release notes are not published yet.
+Documented revisions of the php2shell verification work. Each entry links to its published release.
 
-## v1.15.x - tagged, release notes pending
+## v1.15.2 - 2026-11-22
 
-- Tags `v1.15.0`, `v1.15.1` and `v1.15.2` exist. The repository README already reports the v1.15.0 state (patch-state update of 2026-11-22).
-- Release notes for these tags have not been published on the releases page.
+- New article on why the chains collapse behind FPM and a proxy, and the `objects_store` claim.
+- Documentation links fixed after the files moved to the repository root.
+- See the [release](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.2).
+
+## v1.15.1 - 2026-11-22
+
+- The lab PoC leaves the public tree.
+- The capture index is completed.
+- See the [release](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.1).
+
+## v1.15.0 - 2026-11-22
+
+- Patch state and public scene updated to 2026-11-22, with the 2026-11-19 and 2026-11-20 PHP builds.
+- Source and distribution tracking refreshed; lab identifiers redacted.
+- See the [release](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.15.0).
 
 ## v1.14.0 - 2026-11-10
 
