@@ -202,7 +202,8 @@ under which each number holds or does not.
 | [`FAQ.md`](FAQ.md) | Common questions and scope clarifications |
 | [`GLOSSARY.md`](GLOSSARY.md) | Terms used in the report |
 | [`REFERENCES.md`](REFERENCES.md) | Primary and secondary public sources |
-| [`LICENSE`](LICENSE) | CC BY 4.0 license notice |
+| [`LICENSE`](LICENSE) | CC BY 4.0 for the written report and documentation |
+| [`LICENSE-CODE`](LICENSE-CODE) | MIT for the code in `tooling/`, `detection/`, `validation/` and `lab/` |
 
 > [!TIP]
 > **Official Formatted PDF Release**: Formatted typography versions of `REPORT.md` (13 pages, A4) and `REPORT.es.md` (3 pages, A4), with verified checksums in `SHA256SUMS`, are available on the [v1.9.1 Release Page](https://github.com/JoshRob297/php2shell-research/releases/tag/v1.9.1).
