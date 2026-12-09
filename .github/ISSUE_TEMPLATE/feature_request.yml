@@ -1,0 +1,23 @@
+name: Research suggestion
+description: Propose an additional measurement or a missing scenario
+title: "[SUGGESTION] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario or configuration to measure
+      description: Stack version, SAPI, allocator settings and why it is relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: How it could be measured reproducibly
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: Existing evidence
+      description: Link to the document, issue or public advisory that motivates it.
